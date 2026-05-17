@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unidad IV. Tema 1: Trastornos Depresivos</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(#00001f);
+  min-height: 100vh; padding: 20px; color: #333;
+}
+.container { max-width: 700px; margin: 0 auto; }
+.header { text-align: center; color: #fff; padding: 30px 20px; }
+.header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+.header .meta { font-size: 14px; opacity: 0.9; }
+.progress-bar { background: rgba(255,255,255,0.3); border-radius: 10px; height: 8px; margin: 20px 0; overflow: hidden; }
+.progress-fill { background: #fff; height: 100%; width: 0%; transition: width 0.4s ease; border-radius: 10px; }
+.question { background: #fff; border-radius: 16px; padding: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); display: none; }
+.question.active { display: block; }
+.q-header { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 13px; color: #888; }
+.q-number { font-weight: 600; color: #667eea; }
+.q-text { font-size: 18px; font-weight: 600; line-height: 1.5; margin-bottom: 25px; color: #222; }
+.options { display: flex; flex-direction: column; gap: 12px; }
+.option-wrapper { display: flex; flex-direction: column; }
+.option {
+  display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px;
+  border: 2px solid #e8e8e8; border-radius: 12px; background: #fafafa;
+  cursor: pointer; transition: all 0.2s; text-align: left; font-size: 15px; width: 100%;
+}
+[dir="rtl"] .option { text-align: right; flex-direction: row-reverse; }
+.option:hover:not(.disabled) { border-color: #667eea; background: #f5f3ff; }
+.option.selected { border-color: #667eea; background: #ede9fe; }
+.option.correct { border-color: #22c55e; background: #dcfce7; }
+.option.incorrect { border-color: #ef4444; background: #fee2e2; }
+.option.disabled { cursor: default; }
+.option.show-correct { border-color: #22c55e; background: #dcfce7; }
+.opt-label {
+  display: flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 50%; background: #e8e8e8;
+  font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.option.selected .opt-label { background: #667eea; color: #fff; }
+.option.correct .opt-label { background: #22c55e; color: #fff; }
+.option.incorrect .opt-label { background: #ef4444; color: #fff; }
+.option.show-correct .opt-label { background: #22c55e; color: #fff; }
+.opt-text { padding-top: 5px; line-height: 1.5; }
+
+/* Individual option feedback */
+.option-feedback {
+  margin: 8px 0 4px 46px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+[dir="rtl"] .option-feedback { margin-left: 0; margin-right: 46px; }
+.option-feedback.correct-feedback {
+  background: #dcfce7;
+  border-left: 3px solid #22c55e;
+}
+.option-feedback.incorrect-feedback {
+  background: #fef3f2;
+  border-left: 3px solid #fca5a5;
+}
+[dir="rtl"] .option-feedback.correct-feedback,
+[dir="rtl"] .option-feedback.incorrect-feedback {
+  border-left: none;
+  border-right: 3px solid;
+}
+[dir="rtl"] .option-feedback.correct-feedback { border-right-color: #22c55e; }
+[dir="rtl"] .option-feedback.incorrect-feedback { border-right-color: #fca5a5; }
+.feedback-status {
+  font-weight: 600;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.feedback-status.correct { color: #166534; }
+.feedback-status.incorrect { color: #991b1b; }
+.feedback-rationale { color: #444; }
+
+/* Hint box */
+.hint-box {
+  margin: 12px 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+}
+.hint-toggle {
+  width: 100%;
+  padding: 10px 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: #92400e;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hint-toggle:hover { background: #fef3c7; }
+.hint-content {
+  padding: 0 16px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s, padding 0.3s;
+  font-size: 14px;
+  color: #78350f;
+  line-height: 1.5;
+}
+.hint-box.show .hint-content {
+  padding: 0 16px 12px;
+  max-height: 200px;
+}
+
+.next-btn {
+  margin-top: 20px; width: 100%; padding: 14px;
+  background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; border: none;
+  border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.next-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,126,234,0.4); }
+.hidden { display: none !important; }
+.results { background: #fff; border-radius: 16px; padding: 40px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.15); display: none; }
+.results.active { display: block; }
+.results h2 { font-size: 28px; margin-bottom: 10px; color: #333; }
+.results .score { font-size: 64px; font-weight: 700; color: #667eea; margin: 20px 0; }
+.results .score-text { font-size: 18px; color: #666; margin-bottom: 30px; }
+.restart-btn {
+  padding: 14px 40px; background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+
+/* Math CSS */
+.math, .math-block { font-family: "Cambria Math", "Times New Roman", Times, serif; font-style: italic; }
+.math-block { display: block; text-align: center; margin: 10px 0; font-size: 110%; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.9em; }
+.frac-num { border-bottom: 1px solid currentColor; padding: 0 4px 2px; line-height: 1.2; }
+.frac-den { padding: 2px 4px 0; line-height: 1.2; }
+.sqrt { white-space: nowrap; }
+.sqrt-content { border-top: 1px solid currentColor; padding: 0 3px; margin-left: 2px; }
+sup, sub { font-size: 0.75em; }
+sup { vertical-align: super; }
+sub { vertical-align: sub; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Unidad IV. Tema 1: Trastornos Depresivos</h1>
+    <div class="meta">20 preguntas</div>
+    <div class="progress-bar"><div class="progress-fill"></div></div>
+  </div>
+  <div id="quiz-container">
+        <div class="question" data-index="0">
+          <div class="q-header">
+            <span class="q-number">Pregunta 1</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Una mujer de 45 años presenta tristeza profunda, pérdida de interés en sus actividades habituales, insomnio de conciliación y una pérdida de peso del <span class="math">7%</span> en el último mes. Los síntomas han persistido durante 3 semanas. ¿Cuál es el diagnóstico más probable?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="true" data-rationale="El cuadro cumple con la duración mínima de dos semanas y la presencia de al menos cinco síntomas, incluyendo anhedonia y cambios ponderales.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno de depresión mayor</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El cuadro cumple con la duración mínima de dos semanas y la presencia de al menos cinco síntomas, incluyendo anhedonia y cambios ponderales.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Este diagnóstico requiere una duración mínima de dos años en adultos, no semanas.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno depresivo persistente</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este diagnóstico requiere una duración mínima de dos años en adultos, no semanas.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Se reserva para cuadros que no cumplen los criterios completos de un episodio depresivo mayor.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno de adaptación con ánimo deprimido</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se reserva para cuadros que no cumplen los criterios completos de un episodio depresivo mayor.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="La presencia de síntomas vegetativos marcados y la duración sugieren un episodio clínico que trasciende la respuesta normal a una pérdida.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Duelo no complicado</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La presencia de síntomas vegetativos marcados y la duración sugieren un episodio clínico que trasciende la respuesta normal a una pérdida.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="1">
+          <div class="q-header">
+            <span class="q-number">Pregunta 2</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un niño de 8 años presenta irritabilidad crónica y persistente la mayor parte del día, casi todos los días. Sus padres informan de berrinches verbales y físicos desproporcionados 4 veces por semana en casa y la escuela desde hace un año. ¿Qué diagnóstico corresponde?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="El trastorno bipolar requiere episodios delimitados de manía o hipomanía, no una irritabilidad crónica no episódica.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno bipolar pediátrico</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El trastorno bipolar requiere episodios delimitados de manía o hipomanía, no una irritabilidad crónica no episódica.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="Se caracteriza por irritabilidad crónica y accesos de cólera frecuentes en niños, iniciados antes de los 10 años.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno de desregulación disruptiva del estado de ánimo</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se caracteriza por irritabilidad crónica y accesos de cólera frecuentes en niños, iniciados antes de los 10 años.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Aunque hay berrinches, el ánimo persistentemente irritable entre episodios orienta específicamente hacia un trastorno del estado de ánimo.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno negativista desafiante</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque hay berrinches, el ánimo persistentemente irritable entre episodios orienta específicamente hacia un trastorno del estado de ánimo.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Aunque es comórbido frecuente, los síntomas primarios aquí son la desregulación afectiva y los accesos de cólera.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno por déficit de atención con hiperactividad</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque es comórbido frecuente, los síntomas primarios aquí son la desregulación afectiva y los accesos de cólera.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="2">
+          <div class="q-header">
+            <span class="q-number">Pregunta 3</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Una joven de 26 años reporta labilidad afectiva, irritabilidad y tensión que comienzan una semana antes de su menstruación y desaparecen pocos días después de iniciar el flujo. Ha confirmado este patrón con registros diarios por dos meses. ¿Cuál es el diagnóstico?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="La depresión mayor no presenta una remisión cíclica tan estricta vinculada exclusivamente al ciclo menstrual.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno depresivo mayor</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La depresión mayor no presenta una remisión cíclica tan estricta vinculada exclusivamente al ciclo menstrual.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="Requiere al menos cinco síntomas que aparezcan en la fase lútea y remitan en la fase folicular, confirmados prospectivamente.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno disfórico premenstrual</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Requiere al menos cinco síntomas que aparezcan en la fase lútea y remitan en la fase folicular, confirmados prospectivamente.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Es una condición menos grave que no requiere necesariamente cinco síntomas ni un impacto funcional tan marcado.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Síndrome premenstrual</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Es una condición menos grave que no requiere necesariamente cinco síntomas ni un impacto funcional tan marcado.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Se refiere específicamente al dolor durante la menstruación y no a la constelación de síntomas afectivos premenstruales.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Dismenorrea primaria</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se refiere específicamente al dolor durante la menstruación y no a la constelación de síntomas afectivos premenstruales.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="3">
+          <div class="q-header">
+            <span class="q-number">Pregunta 4</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un hombre de 62 años describe una depresión profunda donde no siente alegría por nada. Se despierta 3 horas antes de lo habitual, se siente peor por la mañana y presenta una agitación motora notable. ¿Qué especificador describe mejor su estado?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Las características atípicas incluyen reactividad del ánimo e hipersomnia, lo opuesto a este caso.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Con características atípicas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Las características atípicas incluyen reactividad del ánimo e hipersomnia, lo opuesto a este caso.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Requiere la presencia de síntomas maníacos o hipomaníacos simultáneos al episodio depresivo.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Con características mixtas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Requiere la presencia de síntomas maníacos o hipomaníacos simultáneos al episodio depresivo.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="true" data-rationale="La falta de reactividad, el despertar precoz y el empeoramiento matutino son criterios clave para la melancolía.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Con características melancólicas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La falta de reactividad, el despertar precoz y el empeoramiento matutino son criterios clave para la melancolía.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="No se mencionan delirios ni alucinaciones en la descripción clínica proporcionada.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Con características psicóticas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No se mencionan delirios ni alucinaciones en la descripción clínica proporcionada.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="4">
+          <div class="q-header">
+            <span class="q-number">Pregunta 5</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Una paciente de 30 años presenta aumento de peso, hipersomnia (11 horas diarias) y una sensación de pesadez en brazos y piernas. A pesar de su tristeza, su ánimo mejora notablemente cuando recibe visitas. ¿Qué diagnóstico es más probable?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="true" data-rationale="La reactividad del estado de ánimo, la hipersomnia, el aumento de peso y la parálisis plúmbea definen este especificador.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno depresivo mayor con características atípicas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La reactividad del estado de ánimo, la hipersomnia, el aumento de peso y la parálisis plúmbea definen este especificador.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="La melancolía se define precisamente por la falta de reactividad del ánimo ante estímulos positivos.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno depresivo mayor con características melancólicas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La melancolía se define precisamente por la falta de reactividad del ánimo ante estímulos positivos.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Aunque puede tener estos síntomas, no se especifica la duración de dos años necesaria para la distimia.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno depresivo persistente (distimia)</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque puede tener estos síntomas, no se especifica la duración de dos años necesaria para la distimia.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="La hipersomnia y la parálisis plúmbea son más características de presentaciones depresivas específicas que de la ansiedad pura.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno de ansiedad generalizada</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La hipersomnia y la parálisis plúmbea son más características de presentaciones depresivas específicas que de la ansiedad pura.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="5">
+          <div class="q-header">
+            <span class="q-number">Pregunta 6</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un paciente de 40 años informa sentirse 'desanimado' casi todos los días durante los últimos 3 años. Menciona baja autoestima y dificultad para tomar decisiones, aunque ha podido seguir trabajando. ¿Cuál es el diagnóstico?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="La depresión mayor suele presentarse en episodios más agudos y graves, no necesariamente con un curso tan crónico y leve.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno de depresión mayor, recurrente</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La depresión mayor suele presentarse en episodios más agudos y graves, no necesariamente con un curso tan crónico y leve.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="El DSM-5 integra estas presentaciones crónicas bajo el espectro de los trastornos depresivos, no de la personalidad.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno de la personalidad depresiva</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El DSM-5 integra estas presentaciones crónicas bajo el espectro de los trastornos depresivos, no de la personalidad.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="true" data-rationale="Este trastorno requiere un ánimo deprimido la mayor parte del día por al menos dos años con al menos dos síntomas adicionales.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno depresivo persistente (distimia)</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este trastorno requiere un ánimo deprimido la mayor parte del día por al menos dos años con al menos dos síntomas adicionales.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Se utiliza cuando hay un estresor identificable y no se cumplen los criterios para otros trastornos del ánimo.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno de adaptación crónico</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se utiliza cuando hay un estresor identificable y no se cumplen los criterios para otros trastornos del ánimo.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="6">
+          <div class="q-header">
+            <span class="q-number">Pregunta 7</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Una mujer de 22 años, tras dar a luz hace dos semanas, presenta llanto frecuente, insomnio grave incluso cuando el bebé duerme, y pensamientos intrusivos de que no es capaz de cuidar a su hijo. ¿Qué especificador se aplica?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="true" data-rationale="Se aplica si el inicio de los síntomas ocurre durante el embarazo o en las cuatro semanas siguientes al parto.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Con inicio en el periparto</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se aplica si el inicio de los síntomas ocurre durante el embarazo o en las cuatro semanas siguientes al parto.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Aunque hay ansiedad, el especificador temporal del inicio tras el parto es más específico para la situación clínica.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Con características de ansiedad</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque hay ansiedad, el especificador temporal del inicio tras el parto es más específico para la situación clínica.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Este es un diagnóstico infantil y no se aplica a adultos ni a contextos postnatales.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno de desregulación disruptiva</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este es un diagnóstico infantil y no se aplica a adultos ni a contextos postnatales.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="No se describen delirios ni alucinaciones, que son requisitos para hablar de un cuadro psicótico.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Psicosis posparto</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No se describen delirios ni alucinaciones, que son requisitos para hablar de un cuadro psicótico.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="7">
+          <div class="q-header">
+            <span class="q-number">Pregunta 8</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un paciente de 55 años presenta fatiga extrema, ganancia de peso y ánimo deprimido. Su examen físico revela bradicardia y piel seca. Los análisis muestran un nivel de TSH de <span class="math">25  mUI/L</span>. ¿Cuál es el diagnóstico según el DSM-5?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="No puede diagnosticarse como primario si los síntomas son consecuencia directa de una afección médica.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno depresivo mayor</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No puede diagnosticarse como primario si los síntomas son consecuencia directa de una afección médica.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="La evidencia de laboratorio (hipotiroidismo) vincula fisiológicamente la alteración del ánimo con la patología médica.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno depresivo debido a otra afección médica</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La evidencia de laboratorio (hipotiroidismo) vincula fisiológicamente la alteración del ánimo con la patología médica.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="No hay mención de consumo de drogas o medicamentos que expliquen el cuadro.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno depresivo inducido por sustancias</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No hay mención de consumo de drogas o medicamentos que expliquen el cuadro.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="La causa es fisiológica directa, no una reacción psicológica al estrés de estar enfermo.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno de adaptación</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La causa es fisiológica directa, no una reacción psicológica al estrés de estar enfermo.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="8">
+          <div class="q-header">
+            <span class="q-number">Pregunta 9</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Durante un episodio depresivo de 10 días, un paciente presenta además fuga de ideas, aumento de la energía dirigida a metas y grandiosidad, pero no cumple los criterios para un episodio maníaco. ¿Qué especificador se añade?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="La fuga de ideas y la grandiosidad son síntomas maníacos, no necesariamente alucinaciones o delirios.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Con características psicóticas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La fuga de ideas y la grandiosidad son síntomas maníacos, no necesariamente alucinaciones o delirios.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="Se utiliza cuando hay al menos tres síntomas maníacos/hipomaníacos presentes durante la mayoría de los días del episodio depresivo.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Con características mixtas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se utiliza cuando hay al menos tres síntomas maníacos/hipomaníacos presentes durante la mayoría de los días del episodio depresivo.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Este término se refiere a la frecuencia de episodios a lo largo de un año en el trastorno bipolar, no a síntomas concurrentes.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Con ciclos rápidos</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este término se refiere a la frecuencia de episodios a lo largo de un año en el trastorno bipolar, no a síntomas concurrentes.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Este especificador se refiere a síntomas vegetativos inversos y reactividad del ánimo, no a síntomas de la serie maníaca.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Con características atípicas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este especificador se refiere a síntomas vegetativos inversos y reactividad del ánimo, no a síntomas de la serie maníaca.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="9">
+          <div class="q-header">
+            <span class="q-number">Pregunta 10</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un paciente con diagnóstico de depresión refiere sentirse constantemente nervioso, tenso y con miedo de que algo terrible pueda suceder. Le cuesta concentrarse debido a estas preocupaciones. ¿Qué gravedad de ansiedad presenta?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="La ansiedad leve solo requiere dos de los síntomas descritos; este paciente presenta más.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Leve</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La ansiedad leve solo requiere dos de los síntomas descritos; este paciente presenta más.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="El paciente describe al menos tres síntomas (nerviosismo, tensión, miedo al desastre), lo cual corresponde al nivel moderado.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Moderada</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El paciente describe al menos tres síntomas (nerviosismo, tensión, miedo al desastre), lo cual corresponde al nivel moderado.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="El nivel grave suele requerir 4-5 síntomas y frecuentemente se acompaña de agitación motora.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Grave</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El nivel grave suele requerir 4-5 síntomas y frecuentemente se acompaña de agitación motora.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="No se describen ataques de pánico súbitos, sino un estado de ansiedad persistente dentro del cuadro depresivo.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno de pánico comórbido</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No se describen ataques de pánico súbitos, sino un estado de ansiedad persistente dentro del cuadro depresivo.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="10">
+          <div class="q-header">
+            <span class="q-number">Pregunta 11</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un joven de 21 años es traído a urgencias 3 días después de suspender el consumo crónico de cocaína. Presenta un ánimo intensamente deprimido, fatiga, sueños desagradables e insomnio. ¿Cómo se clasifica este cuadro?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="true" data-rationale="Los síntomas se desarrollaron durante la abstinencia de una sustancia capaz de producir alteraciones del ánimo.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno depresivo inducido por sustancias/medicamentos</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Los síntomas se desarrollaron durante la abstinencia de una sustancia capaz de producir alteraciones del ánimo.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="La relación temporal directa con la abstinencia de cocaína prioriza el diagnóstico inducido.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno de depresión mayor</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La relación temporal directa con la abstinencia de cocaína prioriza el diagnóstico inducido.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="No hay evidencia de episodios hipomaníacos previos fuera del contexto del consumo de estimulantes.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno bipolar II</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No hay evidencia de episodios hipomaníacos previos fuera del contexto del consumo de estimulantes.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Si los síntomas son lo suficientemente graves para requerir atención clínica independiente, se utiliza el código de trastorno depresivo inducido.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Reacción de abstinencia normal</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Si los síntomas son lo suficientemente graves para requerir atención clínica independiente, se utiliza el código de trastorno depresivo inducido.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="11">
+          <div class="q-header">
+            <span class="q-number">Pregunta 12</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Una mujer de 72 años perdió a su esposo hace un mes. Siente oleadas de tristeza profunda al recordarlo, pero mantiene su autoestima y tiene momentos en los que puede reír con sus nietos. ¿Cuál es la distinción clínica correcta?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="El ánimo del episodio depresivo es más persistente y se asocia a sentimientos de inutilidad y autodesprecio, ausentes aquí.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno de depresión mayor</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El ánimo del episodio depresivo es más persistente y se asocia a sentimientos de inutilidad y autodesprecio, ausentes aquí.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="En el duelo predomina el sentimiento de vacío y pérdida en oleadas, con preservación de la autoestima y capacidad de emociones positivas.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Duelo (Bereavement)</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">En el duelo predomina el sentimiento de vacío y pérdida en oleadas, con preservación de la autoestima y capacidad de emociones positivas.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="La duración de un mes es insuficiente y el cuadro está claramente vinculado a un proceso de pérdida reciente.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno depresivo persistente</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La duración de un mes es insuficiente y el cuadro está claramente vinculado a un proceso de pérdida reciente.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="El duelo es una respuesta normal a la pérdida; este diagnóstico se usa si la reacción es desproporcionada o interfiere excesivamente.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno de adaptación con ánimo deprimido</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El duelo es una respuesta normal a la pérdida; este diagnóstico se usa si la reacción es desproporcionada o interfiere excesivamente.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="12">
+          <div class="q-header">
+            <span class="q-number">Pregunta 13</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un paciente deprimido afirma que sus órganos internos están 'podridos' y que el Diablo le habla para decirle que debe morir como castigo por sus pecados. ¿Cómo se describe este síntoma?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Los temas de culpa y castigo son típicos del ánimo deprimido, por lo que sí son congruentes.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Características psicóticas no congruentes con el ánimo</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Los temas de culpa y castigo son típicos del ánimo deprimido, por lo que sí son congruentes.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="Los temas de enfermedad, pecado y castigo merecido están en total consonancia con la temática depresiva.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Características psicóticas congruentes con el estado de ánimo</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Los temas de enfermedad, pecado y castigo merecido están en total consonancia con la temática depresiva.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Los síntomas psicóticos ocurren exclusivamente en el contexto del episodio afectivo grave.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Esquizofrenia paranoide</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Los síntomas psicóticos ocurren exclusivamente en el contexto del episodio afectivo grave.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="El trastorno delirante suele presentar delirios no extraños y sin la sintomatología afectiva profunda que aquí predomina.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno delirante</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El trastorno delirante suele presentar delirios no extraños y sin la sintomatología afectiva profunda que aquí predomina.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="13">
+          <div class="q-header">
+            <span class="q-number">Pregunta 14</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un hombre de 34 años ha tenido episodios de depresión mayor cada invierno durante los últimos 3 años, con remisión completa en primavera. Refiere hipersomnia y aumento de peso en esos meses. ¿Qué especificador se debe añadir?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="La melancolía suele cursar con insomnio y pérdida de peso, no con hipersomnia.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Con características melancólicas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La melancolía suele cursar con insomnio y pérdida de peso, no con hipersomnia.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="Se requiere una relación temporal regular entre el inicio de los episodios y una época del año durante al menos 2 años.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Con patrón estacional</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se requiere una relación temporal regular entre el inicio de los episodios y una época del año durante al menos 2 años.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Este no es un término diagnóstico del DSM-5; el término correcto es el especificador de patrón estacional.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno afectivo cíclico</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este no es un término diagnóstico del DSM-5; el término correcto es el especificador de patrón estacional.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="No hay relación con procesos de embarazo o parto en la descripción.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Con inicio en el periparto</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No hay relación con procesos de embarazo o parto en la descripción.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="14">
+          <div class="q-header">
+            <span class="q-number">Pregunta 15</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un adolescente de 17 años ha tenido irritabilidad crónica y explosiones de ira desde los 7 años. Nunca ha presentado un periodo de estado de ánimo elevado o expansivo que dure más de un día. ¿Cuál es el diagnóstico?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Requiere al menos un episodio maníaco de una semana de duración, ausente aquí.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Trastorno bipolar I</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Requiere al menos un episodio maníaco de una semana de duración, ausente aquí.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Requiere al menos un episodio hipomaníaco de cuatro días, ausente aquí.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno bipolar II</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Requiere al menos un episodio hipomaníaco de cuatro días, ausente aquí.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="true" data-rationale="El inicio antes de los 10 años y la ausencia de episodios maníacos/hipomaníacos confirman este diagnóstico frente al bipolar.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno de desregulación disruptiva del estado de ánimo</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El inicio antes de los 10 años y la ausencia de episodios maníacos/hipomaníacos confirman este diagnóstico frente al bipolar.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Este diagnóstico no puede coexistir con el de desregulación disruptiva, el cual describe mejor la irritabilidad crónica subyacente.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno explosivo intermitente</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este diagnóstico no puede coexistir con el de desregulación disruptiva, el cual describe mejor la irritabilidad crónica subyacente.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="15">
+          <div class="q-header">
+            <span class="q-number">Pregunta 16</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Una paciente en un episodio depresivo grave permanece sentada sin moverse por horas, no habla (mutismo) y muestra una resistencia pasiva a ser movida. ¿Qué especificador es necesario?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="El retardo es un síntoma del episodio mayor, pero el cuadro de inmovilidad y mutismo completo requiere un especificador más específico.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Con retardo psicomotor</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El retardo es un síntoma del episodio mayor, pero el cuadro de inmovilidad y mutismo completo requiere un especificador más específico.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Aunque puede haber retardo, no define por sí sola el cuadro de inmovilidad total descrito.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Con características melancólicas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque puede haber retardo, no define por sí sola el cuadro de inmovilidad total descrito.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="true" data-rationale="El mutismo y la inmovilidad motora son signos clásicos de catatonía que pueden acompañar a la depresión grave.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Con catatonía</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">El mutismo y la inmovilidad motora son signos clásicos de catatonía que pueden acompañar a la depresión grave.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="La catatonía es un síndrome motor y conductual, no necesariamente implica delirios o alucinaciones.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Con características psicóticas</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La catatonía es un síndrome motor y conductual, no necesariamente implica delirios o alucinaciones.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="16">
+          <div class="q-header">
+            <span class="q-number">Pregunta 17</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Una mujer de 25 años experimenta periodos de 5 días de ánimo deprimido y fatiga extrema una vez al mes desde hace un año. Nunca ha cumplido los criterios para depresión mayor. ¿Cuál es la categoría?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="true" data-rationale="Se aplica a episodios de 2 a 13 días, al menos una vez al mes por 12 meses, que causan malestar significativo.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Otro trastorno depresivo especificado (depresión breve recurrente)</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se aplica a episodios de 2 a 13 días, al menos una vez al mes por 12 meses, que causan malestar significativo.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="La distimia requiere síntomas persistentes la mayoría de los días, no episodios breves intermitentes.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Trastorno depresivo persistente (distimia)</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La distimia requiere síntomas persistentes la mayoría de los días, no episodios breves intermitentes.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="No se menciona una vinculación específica con el ciclo menstrual de la paciente.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Trastorno disfórico premenstrual</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">No se menciona una vinculación específica con el ciclo menstrual de la paciente.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="La depresión mayor requiere una duración mínima de 14 días consecutivos.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Trastorno de depresión mayor, episodio único</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La depresión mayor requiere una duración mínima de 14 días consecutivos.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="17">
+          <div class="q-header">
+            <span class="q-number">Pregunta 18</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un paciente deprimido habla con voz monótona, tarda mucho en responder preguntas y sus movimientos físicos son extremadamente lentos, visibles para cualquier observador. ¿Cómo se registra este signo?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="La fatiga es una sensación subjetiva, mientras que la lentitud de movimientos es un signo observable.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Fatiga o pérdida de energía</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La fatiga es una sensación subjetiva, mientras que la lentitud de movimientos es un signo observable.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="Se refiere a la ralentización del pensamiento, el habla y los movimientos corporales, observable por otros.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Retraso psicomotor</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se refiere a la ralentización del pensamiento, el habla y los movimientos corporales, observable por otros.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="La anhedonia es la pérdida de interés o placer, no una alteración del movimiento motor.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Anhedonia</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La anhedonia es la pérdida de interés o placer, no una alteración del movimiento motor.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="La catatonía es un grado mucho más extremo de inmovilidad o posturas fijas que el simple retraso.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Catatonía</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">La catatonía es un grado mucho más extremo de inmovilidad o posturas fijas que el simple retraso.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="18">
+          <div class="q-header">
+            <span class="q-number">Pregunta 19</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un paciente ha tenido síntomas distímicos por 5 años. En los últimos 6 meses, sus síntomas han empeorado y ahora cumple todos los criterios de un episodio depresivo mayor. ¿Cómo se especifica?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Se usa si no se han cumplido los criterios de episodio mayor en los últimos dos años.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Con síndrome distímico puro</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se usa si no se han cumplido los criterios de episodio mayor en los últimos dos años.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="false" data-rationale="Se usa si el episodio mayor ha durado los dos años completos de forma continua.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Con episodio de depresión mayor persistente</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Se usa si el episodio mayor ha durado los dos años completos de forma continua.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="true" data-rationale="Corresponde a un trastorno crónico donde actualmente se cumplen los criterios de episodio mayor.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Con episodios intermitentes de depresión mayor, con episodio actual</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Corresponde a un trastorno crónico donde actualmente se cumplen los criterios de episodio mayor.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Es un término clínico común, pero el DSM-5 utiliza especificadores técnicos dentro del Trastorno Depresivo Persistente.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Depresión doble</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Es un término clínico común, pero el DSM-5 utiliza especificadores técnicos dentro del Trastorno Depresivo Persistente.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      
+        <div class="question" data-index="19">
+          <div class="q-header">
+            <span class="q-number">Pregunta 20</span>
+            <span class="q-of">/ 20</span>
+          </div>
+          <div class="q-text">Un estudiante de medicina deprimido se siente culpable por haber obtenido una 'C' en un examen hace dos años, creyendo que ha arruinado su carrera y que es una carga para su familia. ¿A qué criterio corresponde?</div>
+          
+          <div class="options">
+        <div class="option-wrapper">
+          <button class="option" data-label="A" data-correct="false" data-rationale="Aunque está relacionado, el DSM-5 enfatiza la culpabilidad excesiva o inapropiada como criterio nuclear.">
+            <span class="opt-label">A</span>
+            <span class="opt-text">Baja autoestima</span>
+          </button>
+          <div class="option-feedback hidden" data-for="A">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Aunque está relacionado, el DSM-5 enfatiza la culpabilidad excesiva o inapropiada como criterio nuclear.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="B" data-correct="true" data-rationale="Incluye rumiaciones sobre pequeños errores pasados interpretados como defectos personales graves.">
+            <span class="opt-label">B</span>
+            <span class="opt-text">Sentimiento de inutilidad o culpabilidad excesiva</span>
+          </button>
+          <div class="option-feedback hidden" data-for="B">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Incluye rumiaciones sobre pequeños errores pasados interpretados como defectos personales graves.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="C" data-correct="false" data-rationale="Este criterio se refiere a la capacidad cognitiva, no al contenido pesimista del pensamiento.">
+            <span class="opt-label">C</span>
+            <span class="opt-text">Dificultad para pensar o concentrarse</span>
+          </button>
+          <div class="option-feedback hidden" data-for="C">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Este criterio se refiere a la capacidad cognitiva, no al contenido pesimista del pensamiento.</div>
+          </div>
+        </div>
+      
+        <div class="option-wrapper">
+          <button class="option" data-label="D" data-correct="false" data-rationale="Sentirse una carga puede ser un factor de riesgo, pero la descripción se centra en el juicio moral negativo sobre sí mismo.">
+            <span class="opt-label">D</span>
+            <span class="opt-text">Ideación suicida</span>
+          </button>
+          <div class="option-feedback hidden" data-for="D">
+            <div class="feedback-status"></div>
+            <div class="feedback-rationale">Sentirse una carga puede ser un factor de riesgo, pero la descripción se centra en el juicio moral negativo sobre sí mismo.</div>
+          </div>
+        </div>
+      </div>
+          <button class="next-btn hidden">Siguiente pregunta →</button>
+        </div>
+      </div>
+  <div class="results" id="results">
+    <h2>¡Cuestionario completado!</h2>
+    <div class="score" id="score">0%</div>
+    <div class="score-text" id="score-text"></div>
+    <button class="restart-btn" onclick="restart()">Intentar de nuevo</button>
+  </div>
+</div>
+<script>
+const quizData = [{"question":"Una mujer de 45 años presenta tristeza profunda, pérdida de interés en sus actividades habituales, insomnio de conciliación y una pérdida de peso del $7\\%$ en el último mes. Los síntomas han persistido durante 3 semanas. ¿Cuál es el diagnóstico más probable?","hint":"Considere el tiempo de evolución y la cantidad de síntomas nucleares presentes.","options":[{"label":"A","text":"Trastorno de depresión mayor","isCorrect":true,"rationale":"El cuadro cumple con la duración mínima de dos semanas y la presencia de al menos cinco síntomas, incluyendo anhedonia y cambios ponderales."},{"label":"B","text":"Trastorno depresivo persistente","isCorrect":false,"rationale":"Este diagnóstico requiere una duración mínima de dos años en adultos, no semanas."},{"label":"C","text":"Trastorno de adaptación con ánimo deprimido","isCorrect":false,"rationale":"Se reserva para cuadros que no cumplen los criterios completos de un episodio depresivo mayor."},{"label":"D","text":"Duelo no complicado","isCorrect":false,"rationale":"La presencia de síntomas vegetativos marcados y la duración sugieren un episodio clínico que trasciende la respuesta normal a una pérdida."}]},{"question":"Un niño de 8 años presenta irritabilidad crónica y persistente la mayor parte del día, casi todos los días. Sus padres informan de berrinches verbales y físicos desproporcionados 4 veces por semana en casa y la escuela desde hace un año. ¿Qué diagnóstico corresponde?","hint":"Este diagnóstico fue creado para evitar el sobrediagnóstico de trastorno bipolar en niños con irritabilidad no episódica.","options":[{"label":"A","text":"Trastorno bipolar pediátrico","isCorrect":false,"rationale":"El trastorno bipolar requiere episodios delimitados de manía o hipomanía, no una irritabilidad crónica no episódica."},{"label":"B","text":"Trastorno de desregulación disruptiva del estado de ánimo","isCorrect":true,"rationale":"Se caracteriza por irritabilidad crónica y accesos de cólera frecuentes en niños, iniciados antes de los 10 años."},{"label":"C","text":"Trastorno negativista desafiante","isCorrect":false,"rationale":"Aunque hay berrinches, el ánimo persistentemente irritable entre episodios orienta específicamente hacia un trastorno del estado de ánimo."},{"label":"D","text":"Trastorno por déficit de atención con hiperactividad","isCorrect":false,"rationale":"Aunque es comórbido frecuente, los síntomas primarios aquí son la desregulación afectiva y los accesos de cólera."}]},{"question":"Una joven de 26 años reporta labilidad afectiva, irritabilidad y tensión que comienzan una semana antes de su menstruación y desaparecen pocos días después de iniciar el flujo. Ha confirmado este patrón con registros diarios por dos meses. ¿Cuál es el diagnóstico?","hint":"Identifique el patrón temporal cíclico y el requisito de confirmación prospectiva.","options":[{"label":"A","text":"Trastorno depresivo mayor","isCorrect":false,"rationale":"La depresión mayor no presenta una remisión cíclica tan estricta vinculada exclusivamente al ciclo menstrual."},{"label":"B","text":"Trastorno disfórico premenstrual","isCorrect":true,"rationale":"Requiere al menos cinco síntomas que aparezcan en la fase lútea y remitan en la fase folicular, confirmados prospectivamente."},{"label":"C","text":"Síndrome premenstrual","isCorrect":false,"rationale":"Es una condición menos grave que no requiere necesariamente cinco síntomas ni un impacto funcional tan marcado."},{"label":"D","text":"Dismenorrea primaria","isCorrect":false,"rationale":"Se refiere específicamente al dolor durante la menstruación y no a la constelación de síntomas afectivos premenstruales."}]},{"question":"Un hombre de 62 años describe una depresión profunda donde no siente alegría por nada. Se despierta 3 horas antes de lo habitual, se siente peor por la mañana y presenta una agitación motora notable. ¿Qué especificador describe mejor su estado?","hint":"Busque síntomas relacionados con la pérdida total de placer y ritmos circadianos alterados.","options":[{"label":"A","text":"Con características atípicas","isCorrect":false,"rationale":"Las características atípicas incluyen reactividad del ánimo e hipersomnia, lo opuesto a este caso."},{"label":"B","text":"Con características mixtas","isCorrect":false,"rationale":"Requiere la presencia de síntomas maníacos o hipomaníacos simultáneos al episodio depresivo."},{"label":"C","text":"Con características melancólicas","isCorrect":true,"rationale":"La falta de reactividad, el despertar precoz y el empeoramiento matutino son criterios clave para la melancolía."},{"label":"D","text":"Con características psicóticas","isCorrect":false,"rationale":"No se mencionan delirios ni alucinaciones en la descripción clínica proporcionada."}]},{"question":"Una paciente de 30 años presenta aumento de peso, hipersomnia (11 horas diarias) y una sensación de pesadez en brazos y piernas. A pesar de su tristeza, su ánimo mejora notablemente cuando recibe visitas. ¿Qué diagnóstico es más probable?","hint":"Fíjese en la reactividad del ánimo (capacidad de alegrarse) y los síntomas vegetativos inversos.","options":[{"label":"A","text":"Trastorno depresivo mayor con características atípicas","isCorrect":true,"rationale":"La reactividad del estado de ánimo, la hipersomnia, el aumento de peso y la parálisis plúmbea definen este especificador."},{"label":"B","text":"Trastorno depresivo mayor con características melancólicas","isCorrect":false,"rationale":"La melancolía se define precisamente por la falta de reactividad del ánimo ante estímulos positivos."},{"label":"C","text":"Trastorno depresivo persistente (distimia)","isCorrect":false,"rationale":"Aunque puede tener estos síntomas, no se especifica la duración de dos años necesaria para la distimia."},{"label":"D","text":"Trastorno de ansiedad generalizada","isCorrect":false,"rationale":"La hipersomnia y la parálisis plúmbea son más características de presentaciones depresivas específicas que de la ansiedad pura."}]},{"question":"Un paciente de 40 años informa sentirse 'desanimado' casi todos los días durante los últimos 3 años. Menciona baja autoestima y dificultad para tomar decisiones, aunque ha podido seguir trabajando. ¿Cuál es el diagnóstico?","hint":"La clave es la cronicidad del síntoma (más de dos años) y el nivel de funcionalidad conservada.","options":[{"label":"A","text":"Trastorno de depresión mayor, recurrente","isCorrect":false,"rationale":"La depresión mayor suele presentarse en episodios más agudos y graves, no necesariamente con un curso tan crónico y leve."},{"label":"B","text":"Trastorno de la personalidad depresiva","isCorrect":false,"rationale":"El DSM-5 integra estas presentaciones crónicas bajo el espectro de los trastornos depresivos, no de la personalidad."},{"label":"C","text":"Trastorno depresivo persistente (distimia)","isCorrect":true,"rationale":"Este trastorno requiere un ánimo deprimido la mayor parte del día por al menos dos años con al menos dos síntomas adicionales."},{"label":"D","text":"Trastorno de adaptación crónico","isCorrect":false,"rationale":"Se utiliza cuando hay un estresor identificable y no se cumplen los criterios para otros trastornos del ánimo."}]},{"question":"Una mujer de 22 años, tras dar a luz hace dos semanas, presenta llanto frecuente, insomnio grave incluso cuando el bebé duerme, y pensamientos intrusivos de que no es capaz de cuidar a su hijo. ¿Qué especificador se aplica?","hint":"Considere la relación temporal entre el evento obstétrico y el inicio de los síntomas.","options":[{"label":"A","text":"Con inicio en el periparto","isCorrect":true,"rationale":"Se aplica si el inicio de los síntomas ocurre durante el embarazo o en las cuatro semanas siguientes al parto."},{"label":"B","text":"Con características de ansiedad","isCorrect":false,"rationale":"Aunque hay ansiedad, el especificador temporal del inicio tras el parto es más específico para la situación clínica."},{"label":"C","text":"Trastorno de desregulación disruptiva","isCorrect":false,"rationale":"Este es un diagnóstico infantil y no se aplica a adultos ni a contextos postnatales."},{"label":"D","text":"Psicosis posparto","isCorrect":false,"rationale":"No se describen delirios ni alucinaciones, que son requisitos para hablar de un cuadro psicótico."}]},{"question":"Un paciente de 55 años presenta fatiga extrema, ganancia de peso y ánimo deprimido. Su examen físico revela bradicardia y piel seca. Los análisis muestran un nivel de TSH de $25\\, mUI/L$. ¿Cuál es el diagnóstico según el DSM-5?","hint":"Busque la conexión fisiopatológica directa entre el hallazgo de laboratorio y el ánimo.","options":[{"label":"A","text":"Trastorno depresivo mayor","isCorrect":false,"rationale":"No puede diagnosticarse como primario si los síntomas son consecuencia directa de una afección médica."},{"label":"B","text":"Trastorno depresivo debido a otra afección médica","isCorrect":true,"rationale":"La evidencia de laboratorio (hipotiroidismo) vincula fisiológicamente la alteración del ánimo con la patología médica."},{"label":"C","text":"Trastorno depresivo inducido por sustancias","isCorrect":false,"rationale":"No hay mención de consumo de drogas o medicamentos que expliquen el cuadro."},{"label":"D","text":"Trastorno de adaptación","isCorrect":false,"rationale":"La causa es fisiológica directa, no una reacción psicológica al estrés de estar enfermo."}]},{"question":"Durante un episodio depresivo de 10 días, un paciente presenta además fuga de ideas, aumento de la energía dirigida a metas y grandiosidad, pero no cumple los criterios para un episodio maníaco. ¿Qué especificador se añade?","hint":"El paciente presenta síntomas de ambos polos del ánimo simultáneamente.","options":[{"label":"A","text":"Con características psicóticas","isCorrect":false,"rationale":"La fuga de ideas y la grandiosidad son síntomas maníacos, no necesariamente alucinaciones o delirios."},{"label":"B","text":"Con características mixtas","isCorrect":true,"rationale":"Se utiliza cuando hay al menos tres síntomas maníacos/hipomaníacos presentes durante la mayoría de los días del episodio depresivo."},{"label":"C","text":"Con ciclos rápidos","isCorrect":false,"rationale":"Este término se refiere a la frecuencia de episodios a lo largo de un año en el trastorno bipolar, no a síntomas concurrentes."},{"label":"D","text":"Con características atípicas","isCorrect":false,"rationale":"Este especificador se refiere a síntomas vegetativos inversos y reactividad del ánimo, no a síntomas de la serie maníaca."}]},{"question":"Un paciente con diagnóstico de depresión refiere sentirse constantemente nervioso, tenso y con miedo de que algo terrible pueda suceder. Le cuesta concentrarse debido a estas preocupaciones. ¿Qué gravedad de ansiedad presenta?","hint":"Cuente los síntomas específicos de ansiedad enumerados en el caso.","options":[{"label":"A","text":"Leve","isCorrect":false,"rationale":"La ansiedad leve solo requiere dos de los síntomas descritos; este paciente presenta más."},{"label":"B","text":"Moderada","isCorrect":true,"rationale":"El paciente describe al menos tres síntomas (nerviosismo, tensión, miedo al desastre), lo cual corresponde al nivel moderado."},{"label":"C","text":"Grave","isCorrect":false,"rationale":"El nivel grave suele requerir 4-5 síntomas y frecuentemente se acompaña de agitación motora."},{"label":"D","text":"Trastorno de pánico comórbido","isCorrect":false,"rationale":"No se describen ataques de pánico súbitos, sino un estado de ansiedad persistente dentro del cuadro depresivo."}]},{"question":"Un joven de 21 años es traído a urgencias 3 días después de suspender el consumo crónico de cocaína. Presenta un ánimo intensamente deprimido, fatiga, sueños desagradables e insomnio. ¿Cómo se clasifica este cuadro?","hint":"Evalúe el agente externo y el momento de aparición de los síntomas (intoxicación o abstinencia).","options":[{"label":"A","text":"Trastorno depresivo inducido por sustancias/medicamentos","isCorrect":true,"rationale":"Los síntomas se desarrollaron durante la abstinencia de una sustancia capaz de producir alteraciones del ánimo."},{"label":"B","text":"Trastorno de depresión mayor","isCorrect":false,"rationale":"La relación temporal directa con la abstinencia de cocaína prioriza el diagnóstico inducido."},{"label":"C","text":"Trastorno bipolar II","isCorrect":false,"rationale":"No hay evidencia de episodios hipomaníacos previos fuera del contexto del consumo de estimulantes."},{"label":"D","text":"Reacción de abstinencia normal","isCorrect":false,"rationale":"Si los síntomas son lo suficientemente graves para requerir atención clínica independiente, se utiliza el código de trastorno depresivo inducido."}]},{"question":"Una mujer de 72 años perdió a su esposo hace un mes. Siente oleadas de tristeza profunda al recordarlo, pero mantiene su autoestima y tiene momentos en los que puede reír con sus nietos. ¿Cuál es la distinción clínica correcta?","hint":"Observe si el afecto es constante o viene en 'oleadas' y el estado de la autoestima del paciente.","options":[{"label":"A","text":"Trastorno de depresión mayor","isCorrect":false,"rationale":"El ánimo del episodio depresivo es más persistente y se asocia a sentimientos de inutilidad y autodesprecio, ausentes aquí."},{"label":"B","text":"Duelo (Bereavement)","isCorrect":true,"rationale":"En el duelo predomina el sentimiento de vacío y pérdida en oleadas, con preservación de la autoestima y capacidad de emociones positivas."},{"label":"C","text":"Trastorno depresivo persistente","isCorrect":false,"rationale":"La duración de un mes es insuficiente y el cuadro está claramente vinculado a un proceso de pérdida reciente."},{"label":"D","text":"Trastorno de adaptación con ánimo deprimido","isCorrect":false,"rationale":"El duelo es una respuesta normal a la pérdida; este diagnóstico se usa si la reacción es desproporcionada o interfiere excesivamente."}]},{"question":"Un paciente deprimido afirma que sus órganos internos están 'podridos' y que el Diablo le habla para decirle que debe morir como castigo por sus pecados. ¿Cómo se describe este síntoma?","hint":"Analice si el contenido de los delirios y alucinaciones coincide con los temas de culpa o fracaso.","options":[{"label":"A","text":"Características psicóticas no congruentes con el ánimo","isCorrect":false,"rationale":"Los temas de culpa y castigo son típicos del ánimo deprimido, por lo que sí son congruentes."},{"label":"B","text":"Características psicóticas congruentes con el estado de ánimo","isCorrect":true,"rationale":"Los temas de enfermedad, pecado y castigo merecido están en total consonancia con la temática depresiva."},{"label":"C","text":"Esquizofrenia paranoide","isCorrect":false,"rationale":"Los síntomas psicóticos ocurren exclusivamente en el contexto del episodio afectivo grave."},{"label":"D","text":"Trastorno delirante","isCorrect":false,"rationale":"El trastorno delirante suele presentar delirios no extraños y sin la sintomatología afectiva profunda que aquí predomina."}]},{"question":"Un hombre de 34 años ha tenido episodios de depresión mayor cada invierno durante los últimos 3 años, con remisión completa en primavera. Refiere hipersomnia y aumento de peso en esos meses. ¿Qué especificador se debe añadir?","hint":"La clave está en la recurrencia vinculada a los meses de invierno y la remisión en primavera.","options":[{"label":"A","text":"Con características melancólicas","isCorrect":false,"rationale":"La melancolía suele cursar con insomnio y pérdida de peso, no con hipersomnia."},{"label":"B","text":"Con patrón estacional","isCorrect":true,"rationale":"Se requiere una relación temporal regular entre el inicio de los episodios y una época del año durante al menos 2 años."},{"label":"C","text":"Trastorno afectivo cíclico","isCorrect":false,"rationale":"Este no es un término diagnóstico del DSM-5; el término correcto es el especificador de patrón estacional."},{"label":"D","text":"Con inicio en el periparto","isCorrect":false,"rationale":"No hay relación con procesos de embarazo o parto en la descripción."}]},{"question":"Un adolescente de 17 años ha tenido irritabilidad crónica y explosiones de ira desde los 7 años. Nunca ha presentado un periodo de estado de ánimo elevado o expansivo que dure más de un día. ¿Cuál es el diagnóstico?","hint":"Observe la edad de inicio y la cronicidad versus la episodicidad de los síntomas.","options":[{"label":"A","text":"Trastorno bipolar I","isCorrect":false,"rationale":"Requiere al menos un episodio maníaco de una semana de duración, ausente aquí."},{"label":"B","text":"Trastorno bipolar II","isCorrect":false,"rationale":"Requiere al menos un episodio hipomaníaco de cuatro días, ausente aquí."},{"label":"C","text":"Trastorno de desregulación disruptiva del estado de ánimo","isCorrect":true,"rationale":"El inicio antes de los 10 años y la ausencia de episodios maníacos/hipomaníacos confirman este diagnóstico frente al bipolar."},{"label":"D","text":"Trastorno explosivo intermitente","isCorrect":false,"rationale":"Este diagnóstico no puede coexistir con el de desregulación disruptiva, el cual describe mejor la irritabilidad crónica subyacente."}]},{"question":"Una paciente en un episodio depresivo grave permanece sentada sin moverse por horas, no habla (mutismo) y muestra una resistencia pasiva a ser movida. ¿Qué especificador es necesario?","hint":"Se refiere a una alteración extrema del comportamiento motor y la respuesta al entorno.","options":[{"label":"A","text":"Con retardo psicomotor","isCorrect":false,"rationale":"El retardo es un síntoma del episodio mayor, pero el cuadro de inmovilidad y mutismo completo requiere un especificador más específico."},{"label":"B","text":"Con características melancólicas","isCorrect":false,"rationale":"Aunque puede haber retardo, no define por sí sola el cuadro de inmovilidad total descrito."},{"label":"C","text":"Con catatonía","isCorrect":true,"rationale":"El mutismo y la inmovilidad motora son signos clásicos de catatonía que pueden acompañar a la depresión grave."},{"label":"D","text":"Con características psicóticas","isCorrect":false,"rationale":"La catatonía es un síndrome motor y conductual, no necesariamente implica delirios o alucinaciones."}]},{"question":"Una mujer de 25 años experimenta periodos de 5 días de ánimo deprimido y fatiga extrema una vez al mes desde hace un año. Nunca ha cumplido los criterios para depresión mayor. ¿Cuál es la categoría?","hint":"Considere la duración menor a dos semanas pero con una frecuencia mensual constante.","options":[{"label":"A","text":"Otro trastorno depresivo especificado (depresión breve recurrente)","isCorrect":true,"rationale":"Se aplica a episodios de 2 a 13 días, al menos una vez al mes por 12 meses, que causan malestar significativo."},{"label":"B","text":"Trastorno depresivo persistente (distimia)","isCorrect":false,"rationale":"La distimia requiere síntomas persistentes la mayoría de los días, no episodios breves intermitentes."},{"label":"C","text":"Trastorno disfórico premenstrual","isCorrect":false,"rationale":"No se menciona una vinculación específica con el ciclo menstrual de la paciente."},{"label":"D","text":"Trastorno de depresión mayor, episodio único","isCorrect":false,"rationale":"La depresión mayor requiere una duración mínima de 14 días consecutivos."}]},{"question":"Un paciente deprimido habla con voz monótona, tarda mucho en responder preguntas y sus movimientos físicos son extremadamente lentos, visibles para cualquier observador. ¿Cómo se registra este signo?","hint":"Es la contraparte de la agitación y debe ser observable objetivamente.","options":[{"label":"A","text":"Fatiga o pérdida de energía","isCorrect":false,"rationale":"La fatiga es una sensación subjetiva, mientras que la lentitud de movimientos es un signo observable."},{"label":"B","text":"Retraso psicomotor","isCorrect":true,"rationale":"Se refiere a la ralentización del pensamiento, el habla y los movimientos corporales, observable por otros."},{"label":"C","text":"Anhedonia","isCorrect":false,"rationale":"La anhedonia es la pérdida de interés o placer, no una alteración del movimiento motor."},{"label":"D","text":"Catatonía","isCorrect":false,"rationale":"La catatonía es un grado mucho más extremo de inmovilidad o posturas fijas que el simple retraso."}]},{"question":"Un paciente ha tenido síntomas distímicos por 5 años. En los últimos 6 meses, sus síntomas han empeorado y ahora cumple todos los criterios de un episodio depresivo mayor. ¿Cómo se especifica?","hint":"Considere la cronicidad de base y el estado clínico actual del paciente.","options":[{"label":"A","text":"Con síndrome distímico puro","isCorrect":false,"rationale":"Se usa si no se han cumplido los criterios de episodio mayor en los últimos dos años."},{"label":"B","text":"Con episodio de depresión mayor persistente","isCorrect":false,"rationale":"Se usa si el episodio mayor ha durado los dos años completos de forma continua."},{"label":"C","text":"Con episodios intermitentes de depresión mayor, con episodio actual","isCorrect":true,"rationale":"Corresponde a un trastorno crónico donde actualmente se cumplen los criterios de episodio mayor."},{"label":"D","text":"Depresión doble","isCorrect":false,"rationale":"Es un término clínico común, pero el DSM-5 utiliza especificadores técnicos dentro del Trastorno Depresivo Persistente."}]},{"question":"Un estudiante de medicina deprimido se siente culpable por haber obtenido una 'C' en un examen hace dos años, creyendo que ha arruinado su carrera y que es una carga para su familia. ¿A qué criterio corresponde?","hint":"Evalúe la desproporción entre el evento real (un examen) y la interpretación del paciente.","options":[{"label":"A","text":"Baja autoestima","isCorrect":false,"rationale":"Aunque está relacionado, el DSM-5 enfatiza la culpabilidad excesiva o inapropiada como criterio nuclear."},{"label":"B","text":"Sentimiento de inutilidad o culpabilidad excesiva","isCorrect":true,"rationale":"Incluye rumiaciones sobre pequeños errores pasados interpretados como defectos personales graves."},{"label":"C","text":"Dificultad para pensar o concentrarse","isCorrect":false,"rationale":"Este criterio se refiere a la capacidad cognitiva, no al contenido pesimista del pensamiento."},{"label":"D","text":"Ideación suicida","isCorrect":false,"rationale":"Sentirse una carga puede ser un factor de riesgo, pero la descripción se centra en el juicio moral negativo sobre sí mismo."}]}];
+const tr = {"correct":"¡Correcto!","incorrect":"Incorrecto","next":"Siguiente pregunta →","seeResults":"Ver resultados","complete":"¡Cuestionario completado!","scoreText":"Obtuviste {correct} de {total} correctas","tryAgain":"Intentar de nuevo","rightAnswer":"Respuesta correcta","notQuite":"No del todo"};
+let currentQ = 0, correctCount = 0, answered = false;
+
+function init() {
+  document.querySelectorAll('.question').forEach((q, i) => q.classList.toggle('active', i === 0));
+  updateProgress();
+  document.querySelectorAll('.option').forEach(opt => opt.addEventListener('click', () => selectOption(opt)));
+  document.querySelectorAll('.next-btn').forEach(btn => btn.addEventListener('click', nextQuestion));
+}
+
+function selectOption(opt) {
+  if (answered) return;
+  answered = true;
+  const q = opt.closest('.question');
+  const options = q.querySelectorAll('.option');
+  const nextBtn = q.querySelector('.next-btn');
+  const isCorrect = opt.dataset.correct === 'true';
+  
+  // Mark all options as disabled
+  options.forEach(o => o.classList.add('disabled'));
+  
+  // Style selected option
+  opt.classList.add('selected', isCorrect ? 'correct' : 'incorrect');
+  
+  // Show correct answer if wrong
+  if (!isCorrect) {
+    const correctOpt = [...options].find(o => o.dataset.correct === 'true');
+    if (correctOpt) correctOpt.classList.add('show-correct');
+  }
+  
+  if (isCorrect) correctCount++;
+  
+  // Show feedback for ALL options that have rationale
+  options.forEach(o => {
+    const wrapper = o.closest('.option-wrapper');
+    const feedback = wrapper.querySelector('.option-feedback');
+    const rationale = o.dataset.rationale;
+    const isThisCorrect = o.dataset.correct === 'true';
+    
+    if (rationale && rationale.trim()) {
+      feedback.classList.remove('hidden');
+      feedback.classList.add(isThisCorrect ? 'correct-feedback' : 'incorrect-feedback');
+      
+      const statusEl = feedback.querySelector('.feedback-status');
+      statusEl.className = 'feedback-status ' + (isThisCorrect ? 'correct' : 'incorrect');
+      statusEl.innerHTML = isThisCorrect 
+        ? '✓ ' + tr.rightAnswer
+        : '✗ ' + tr.notQuite;
+    }
+  });
+  
+  nextBtn.classList.remove('hidden');
+  if (currentQ === quizData.length - 1) nextBtn.textContent = tr.seeResults;
+}
+
+function nextQuestion() {
+  answered = false;
+  currentQ++;
+  if (currentQ >= quizData.length) { showResults(); return; }
+  document.querySelectorAll('.question').forEach((q, i) => q.classList.toggle('active', i === currentQ));
+  updateProgress();
+}
+
+function updateProgress() {
+  document.querySelector('.progress-fill').style.width = (currentQ / quizData.length * 100) + '%';
+}
+
+function showResults() {
+  document.querySelectorAll('.question').forEach(q => q.classList.remove('active'));
+  document.getElementById('results').classList.add('active');
+  const pct = Math.round((correctCount / quizData.length) * 100);
+  document.getElementById('score').textContent = pct + '%';
+  document.getElementById('score-text').textContent = tr.scoreText.replace('{correct}', correctCount).replace('{total}', quizData.length);
+  document.querySelector('.progress-fill').style.width = '100%';
+}
+
+function restart() {
+  currentQ = 0; correctCount = 0; answered = false;
+  document.getElementById('results').classList.remove('active');
+  document.querySelectorAll('.question').forEach((q, i) => {
+    q.classList.toggle('active', i === 0);
+    q.querySelectorAll('.option').forEach(o => o.classList.remove('selected', 'correct', 'incorrect', 'disabled', 'show-correct'));
+    q.querySelectorAll('.option-feedback').forEach(f => {
+      f.classList.add('hidden');
+      f.classList.remove('correct-feedback', 'incorrect-feedback');
+    });
+    const btn = q.querySelector('.next-btn');
+    btn.classList.add('hidden');
+    btn.textContent = tr.next;
+  });
+  updateProgress();
+}
+
+init();
+</script>
+</body>
+</html>
